@@ -62,7 +62,7 @@ export default function Footer({ chrome }: { chrome?: SiteChrome | null }) {
           inset on all sides (14.5vw + a matching bottom gutter) so rounded screen
           corners clip the footer background, not the text. From sm up it is
           full-bleed (16.2vw) and pulled flush to the bottom, as on desktop. */}
-      <div className="overflow-x-hidden pb-[5.25vw] sm:pb-0">
+      <div className="overflow-hidden pb-[5.25vw] sm:pb-0">
         <p className="whitespace-nowrap text-center text-[14.5vw] font-bold uppercase leading-none tracking-tight sm:-mb-[2.5vw] sm:text-[16.2vw]">
           14STROKE16
         </p>
