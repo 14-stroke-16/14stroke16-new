@@ -62,6 +62,14 @@ export default function NewsletterSignup({
         setStatus("success");
         setMessage(copy.successMessage);
         setEmail("");
+        // Count + attribute signups in GA4 → BigQuery → Metabase. gtag only
+        // exists in production builds (GA is gated off locally/preview), so this
+        // is a no-op in dev. The session's last-click source/campaign rides along
+        // automatically, so Metabase can group signups by email campaign.
+        const w = window as unknown as {
+          gtag?: (...args: unknown[]) => void;
+        };
+        w.gtag?.("event", "newsletter_signup", { method: "footer" });
         return;
       }
 
