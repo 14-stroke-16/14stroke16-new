@@ -216,3 +216,20 @@ export interface TeamMemberFields {
   photoAltTag: string;
 }
 export type TeamMember = Entry<TeamMemberFields>;
+
+/* ---- newsletter signup (singleton, content type: "newsletterSignup") ---- */
+
+export interface NewsletterSignupFields {
+  internalTitle: string;
+  /** Master on/off for showing the signup form. Defaults to shown. */
+  enabled?: boolean;
+  heading?: string;
+  description?: string;
+  emailPlaceholder?: string;
+  buttonLabel?: string;
+  successMessage?: string;
+  errorMessage?: string;
+  /** Small print / consent line shown under the form. */
+  consentText?: string;
+}
+export type NewsletterSignup = Entry<NewsletterSignupFields>;

@@ -6,8 +6,10 @@ import Marquee from "@/components/Marquee";
 import FeaturedArticleBlock from "@/components/FeaturedArticleBlock";
 import EditorialBanner from "@/components/EditorialBanner";
 import FitpicCarousel from "@/components/FitpicCarousel";
+import NewsletterSignup from "@/components/NewsletterSignup";
 import PreviewBanner from "@/components/PreviewBanner";
 import { getBannerItems, bannerSegments } from "@/lib/contentful/banner";
+import { getNewsletterSignup } from "@/lib/contentful/newsletter";
 import { pillarPath } from "@/lib/contentful/pillars";
 
 export const revalidate = 10;
@@ -23,6 +25,7 @@ export default async function Home() {
   // rendering; outside preview it still revalidates on the interval above.
   const { isEnabled } = await draftMode();
   const homepage = await getHomepage(isEnabled);
+  const newsletter = await getNewsletterSignup(isEnabled);
 
   const hp = homepage?.fields;
   const heroArticle = hp?.heroArticle;
@@ -119,6 +122,21 @@ export default async function Home() {
 
       {hp?.fitPics && hp.fitPics.length > 0 && (
         <FitpicCarousel items={hp.fitPics} />
+      )}
+
+      {/* Mailing-list signup. Copy is editable in Contentful (newsletterSignup
+          singleton); "Enabled" toggles the whole block. Falls back to the
+          component's defaults if the entry isn't published. */}
+      {newsletter?.fields?.enabled !== false && (
+        <NewsletterSignup
+          heading={newsletter?.fields?.heading}
+          description={newsletter?.fields?.description}
+          emailPlaceholder={newsletter?.fields?.emailPlaceholder}
+          buttonLabel={newsletter?.fields?.buttonLabel}
+          successMessage={newsletter?.fields?.successMessage}
+          errorMessage={newsletter?.fields?.errorMessage}
+          consentText={newsletter?.fields?.consentText}
+        />
       )}
 
       {/* THE TEAM section removed from the homepage (2026-11-27). The
