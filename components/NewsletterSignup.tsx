@@ -2,38 +2,39 @@
 
 import { useState, type FormEvent } from "react";
 
-// Mailing-list signup block. Presentational copy (heading, blurb, labels,
-// messages) comes from the Contentful "newsletterSignup" singleton and is
-// passed in as plain props by whoever renders it (see app/page.tsx); the
-// defaults below are the fail-safe when that entry isn't published yet, so the
-// block always renders something sensible.
+// Compact, single-line mailing-list signup that sits inline in the footer's
+// bottom row (between the nav links and the copyright line). It inherits the
+// surrounding text colour (border-current / currentColor) and the footer's
+// uppercase/tracking type, so the heading + button read as footer chrome while
+// the email field is forced back to normal case. Copy comes from the Contentful
+// "newsletterSignup" singleton; the defaults are the fail-safe when that entry
+// isn't published.
 //
 // On submit it POSTs the email to /api/newsletter, which adds the contact to
 // EmailOctopus server-side (the API key never touches the browser).
 interface NewsletterSignupProps {
   heading?: string;
-  description?: string;
   emailPlaceholder?: string;
   buttonLabel?: string;
   successMessage?: string;
   errorMessage?: string;
-  consentText?: string;
+  className?: string;
 }
 
 const DEFAULTS = {
-  heading: "JOIN THE LIST",
-  description:
-    "Community diary. Fashion, art, culture — straight to your inbox.",
+  heading: "",
   emailPlaceholder: "your@email.com",
-  buttonLabel: "SIGN UP",
+  buttonLabel: "Join",
   successMessage: "You're on the list — thank you.",
   errorMessage: "Something went wrong. Please try again.",
-  consentText: "",
 };
 
 type Status = "idle" | "loading" | "success" | "error";
 
-export default function NewsletterSignup(props: NewsletterSignupProps) {
+export default function NewsletterSignup({
+  className = "",
+  ...props
+}: NewsletterSignupProps) {
   const copy = { ...DEFAULTS, ...stripUndefined(props) };
 
   const [email, setEmail] = useState("");
@@ -77,71 +78,63 @@ export default function NewsletterSignup(props: NewsletterSignupProps) {
   }
 
   return (
-    <section className="bg-black text-ivoryWhite">
-      <div className="mx-auto max-w-2xl px-[5.25vw] py-16 text-center sm:px-8 sm:py-20">
-        <h2 className="text-3xl font-bold uppercase tracking-tight sm:text-4xl">
+    <div className={`flex items-center justify-center gap-3 ${className}`}>
+      {copy.heading && (
+        <span className="whitespace-nowrap text-xs font-bold uppercase tracking-wide">
           {copy.heading}
-        </h2>
-        {copy.description && (
-          <p className="mx-auto mt-4 max-w-prose text-sm opacity-80 sm:text-base">
-            {copy.description}
-          </p>
-        )}
+        </span>
+      )}
 
-        {status === "success" ? (
-          <p
-            role="status"
-            aria-live="polite"
-            className="mt-8 text-base font-medium"
+      {status === "success" ? (
+        <span
+          role="status"
+          aria-live="polite"
+          className="text-xs normal-case tracking-normal opacity-80"
+        >
+          {message}
+        </span>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex items-center gap-2 border-b border-current/30 focus-within:border-current"
+        >
+          <label htmlFor="newsletter-email" className="sr-only">
+            Email address
+          </label>
+          <input
+            id="newsletter-email"
+            type="email"
+            name="email"
+            inputMode="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={copy.emailPlaceholder}
+            disabled={status === "loading"}
+            className="w-64 min-w-0 bg-transparent py-1 text-sm normal-case tracking-normal placeholder:uppercase placeholder:tracking-wide placeholder:opacity-40 focus:outline-none disabled:opacity-60"
+          />
+          <button
+            type="submit"
+            disabled={status === "loading"}
+            className="shrink-0 text-xs font-medium uppercase tracking-wide transition-opacity hover:opacity-60 disabled:opacity-40"
           >
-            {message}
-          </p>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
-          >
-            <label htmlFor="newsletter-email" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="newsletter-email"
-              type="email"
-              name="email"
-              inputMode="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={copy.emailPlaceholder}
-              disabled={status === "loading"}
-              className="flex-1 rounded-lg border border-ivoryWhite/40 bg-transparent px-4 py-2.5 text-sm text-ivoryWhite placeholder:text-ivoryWhite/50 focus:border-ivoryWhite focus:outline-none disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={status === "loading"}
-              className="inline-flex items-center justify-center rounded-lg border border-ivoryWhite bg-ivoryWhite px-8 py-2.5 text-sm font-bold uppercase tracking-wide text-black transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              {status === "loading" ? "…" : copy.buttonLabel}
-            </button>
-          </form>
-        )}
+            {status === "loading" ? "…" : copy.buttonLabel}
+          </button>
+        </form>
+      )}
 
-        {/* Error line (kept out of the success branch above). */}
-        {status === "error" && (
-          <p role="alert" aria-live="assertive" className="mt-3 text-sm text-brandRed">
-            {message}
-          </p>
-        )}
-
-        {copy.consentText && status !== "success" && (
-          <p className="mx-auto mt-4 max-w-md text-[11px] leading-relaxed opacity-50">
-            {copy.consentText}
-          </p>
-        )}
-      </div>
-    </section>
+      {status === "error" && (
+        <span
+          role="alert"
+          aria-live="assertive"
+          className="text-xs normal-case tracking-normal text-brandRed"
+        >
+          {message}
+        </span>
+      )}
+    </div>
   );
 }
 

@@ -8,6 +8,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import WebVitals from "@/components/WebVitals";
 import { getSiteChrome } from "@/lib/contentful/siteChrome";
+import { getNewsletterSignup } from "@/lib/contentful/newsletter";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID;
 // Only load GA when an ID is configured AND this is a production build.
@@ -61,6 +62,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const chrome = await getSiteChrome();
+  const newsletter = await getNewsletterSignup();
 
   return (
     <html lang="en">
@@ -73,7 +75,7 @@ export default async function RootLayout({
       <body className={`${einaFont.variable} bg-ivoryWhite font-sans`}>
         <Header chrome={chrome} />
         {children}
-        <Footer chrome={chrome} />
+        <Footer chrome={chrome} newsletter={newsletter} />
 
         {/* Google Analytics (GA4) — production only, gated by NEXT_PUBLIC_GA_ID */}
         {gaEnabled && (

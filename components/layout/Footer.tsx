@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { SiteChrome } from "@/lib/contentful/types";
+import NewsletterSignup from "@/components/NewsletterSignup";
+import type { NewsletterSignup as NewsletterSignupEntry, SiteChrome } from "@/lib/contentful/types";
 
 // Footer: a full-width row of links + copyright, then an oversized 14STROKE16
 // wordmark as the last thing on the page. Links and background/text colour come
@@ -17,9 +18,18 @@ const DEFAULT_LINKS = [
   { label: "Shipping", href: "/shipping" },
 ];
 
-export default function Footer({ chrome }: { chrome?: SiteChrome | null }) {
+export default function Footer({
+  chrome,
+  newsletter,
+}: {
+  chrome?: SiteChrome | null;
+  newsletter?: NewsletterSignupEntry | null;
+}) {
   const pathname = usePathname();
   const year = new Date().getFullYear();
+
+  const nl = newsletter?.fields;
+  const showNewsletter = nl?.enabled !== false;
 
   const applies = pathname === "/" || chrome?.fields?.scope === "Whole site";
   const links =
@@ -37,11 +47,13 @@ export default function Footer({ chrome }: { chrome?: SiteChrome | null }) {
       className="bg-ivoryWhite text-black"
       style={{ backgroundColor: bg, color: fg }}
     >
-      {/* Links + copyright. On phones the side gutter matches the inset wordmark
-          below (~5.25vw) so they line up; full-width padding from sm up. */}
+      {/* One row: nav links (left), newsletter signup (centre), copyright
+          (right). Stacks to a single centred column on phones. On phones the
+          side gutter matches the inset wordmark below (~5.25vw) so they line up;
+          full-width padding from sm up. */}
       <div className="px-[5.25vw] pb-10 pt-12 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-xs font-medium uppercase tracking-wide">
-          <nav className="flex flex-wrap gap-x-8 gap-y-2">
+        <div className="grid grid-cols-1 items-center gap-y-6 text-xs font-medium uppercase tracking-wide md:grid-cols-3">
+          <nav className="flex flex-wrap justify-center gap-x-8 gap-y-2 md:col-start-1 md:justify-start">
             {links.map((l) => (
               <Link
                 key={l.label}
@@ -52,7 +64,17 @@ export default function Footer({ chrome }: { chrome?: SiteChrome | null }) {
               </Link>
             ))}
           </nav>
-          <p className="whitespace-nowrap text-[10px] opacity-60 sm:text-xs">
+          {showNewsletter && (
+            <NewsletterSignup
+              heading={nl?.heading}
+              emailPlaceholder={nl?.emailPlaceholder}
+              buttonLabel={nl?.buttonLabel}
+              successMessage={nl?.successMessage}
+              errorMessage={nl?.errorMessage}
+              className="justify-self-center md:col-start-2"
+            />
+          )}
+          <p className="whitespace-nowrap text-center text-[10px] opacity-60 sm:text-xs md:col-start-3 md:text-right">
             &copy; {year} 14STROKE16 Magazine &mdash; All rights reserved
           </p>
         </div>
