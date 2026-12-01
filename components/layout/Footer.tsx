@@ -71,7 +71,7 @@ export default function Footer({
               buttonLabel={nl?.buttonLabel}
               successMessage={nl?.successMessage}
               errorMessage={nl?.errorMessage}
-              className="justify-self-center md:col-start-2"
+              className="order-first justify-self-center md:order-none md:col-start-2"
             />
           )}
           <p className="whitespace-nowrap text-center text-[10px] opacity-60 sm:text-xs md:col-start-3 md:text-right">
