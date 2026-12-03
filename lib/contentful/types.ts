@@ -217,6 +217,29 @@ export interface TeamMemberFields {
 }
 export type TeamMember = Entry<TeamMemberFields>;
 
+/* ---- about page (singleton, content type: "aboutPage") ---- */
+
+export interface AboutPageFields {
+  internalTitle: string;
+  eyebrow?: string;
+  headline?: string;
+  /** Intro paragraphs — blank line between paragraphs. */
+  introText?: string;
+  heroImage?: ContentfulAsset;
+  beyondLabel?: string;
+  beyondText?: string;
+  beyondImage?: ContentfulAsset;
+  goingLabel?: string;
+  goingText?: string;
+  goingImage?: ContentfulAsset;
+  /** The large statement in the black band that closes the page. */
+  closingStatement?: string;
+  /** Free-form blocks (text / image / quote / video) appended below the
+   *  designed sections — editor-managed, in order. */
+  additionalContent?: ContentSection[];
+}
+export type AboutPage = Entry<AboutPageFields>;
+
 /* ---- newsletter signup (singleton, content type: "newsletterSignup") ---- */
 
 export interface NewsletterSignupFields {
