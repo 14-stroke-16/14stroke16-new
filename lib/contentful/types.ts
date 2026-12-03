@@ -152,7 +152,6 @@ export interface HomepageFields {
   editorialCtaLabel?: string;
   editorialCtaLink?: string;
   fitPics?: FitPic[];
-  teamMembers?: TeamMember[];
 }
 export type Homepage = Entry<HomepageFields>;
 
@@ -207,15 +206,28 @@ export interface FeaturedArticleFields {
 }
 export type FeaturedArticle = Entry<FeaturedArticleFields>;
 
-/* ---- team member (content type: "teamMember") ---- */
+/* ---- about page (singleton, content type: "aboutPage") ---- */
 
-export interface TeamMemberFields {
-  name: string;
-  role: string;
-  photo: ContentfulAsset;
-  photoAltTag: string;
+export interface AboutPageFields {
+  internalTitle: string;
+  eyebrow?: string;
+  headline?: string;
+  /** Intro paragraphs — blank line between paragraphs. */
+  introText?: string;
+  heroImage?: ContentfulAsset;
+  beyondLabel?: string;
+  beyondText?: string;
+  beyondImage?: ContentfulAsset;
+  goingLabel?: string;
+  goingText?: string;
+  goingImage?: ContentfulAsset;
+  /** The large statement in the black band that closes the page. */
+  closingStatement?: string;
+  /** Free-form blocks (text / image / quote / video) appended below the
+   *  designed sections — editor-managed, in order. */
+  additionalContent?: ContentSection[];
 }
-export type TeamMember = Entry<TeamMemberFields>;
+export type AboutPage = Entry<AboutPageFields>;
 
 /* ---- newsletter signup (singleton, content type: "newsletterSignup") ---- */
 
