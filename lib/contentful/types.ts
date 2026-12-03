@@ -152,7 +152,6 @@ export interface HomepageFields {
   editorialCtaLabel?: string;
   editorialCtaLink?: string;
   fitPics?: FitPic[];
-  teamMembers?: TeamMember[];
 }
 export type Homepage = Entry<HomepageFields>;
 
@@ -206,16 +205,6 @@ export interface FeaturedArticleFields {
   textColor?: string;
 }
 export type FeaturedArticle = Entry<FeaturedArticleFields>;
-
-/* ---- team member (content type: "teamMember") ---- */
-
-export interface TeamMemberFields {
-  name: string;
-  role: string;
-  photo: ContentfulAsset;
-  photoAltTag: string;
-}
-export type TeamMember = Entry<TeamMemberFields>;
 
 /* ---- about page (singleton, content type: "aboutPage") ---- */
 

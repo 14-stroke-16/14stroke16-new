@@ -121,9 +121,6 @@ export default async function Home() {
         <FitpicCarousel items={hp.fitPics} />
       )}
 
-      {/* THE TEAM section removed from the homepage (2026-11-27). The
-          TeamSection component and the Contentful teamMembers data are kept for
-          the About page. */}
     </>
   );
 }
