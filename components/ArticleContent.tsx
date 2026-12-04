@@ -3,126 +3,301 @@ import Link from "next/link";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import {
   isTextBlock,
-  isImageBlock,
+  isHeadingBlock,
+  isMediaBlock,
+  isContentRow,
   isQuoteBlock,
+  isImageBlock,
   isVideoBlock,
   type Article,
+  type ContentfulAsset,
+  type ContentRow,
+  type MediaBlock,
 } from "@/lib/contentful/types";
 import Media from "@/components/Media";
 import VideoEmbed from "@/components/VideoEmbed";
+import LatestSection from "@/components/LatestSection";
 
-function AuthorTag({
+/** Absolute URL for a Contentful asset, or null. */
+const assetUrl = (a?: ContentfulAsset) =>
+  a?.fields?.file?.url ? `https:${a.fields.file.url}` : null;
+
+/** Format an ISO date as DD/MM/YYYY (UTC, to avoid timezone drift). */
+function formatDate(iso?: string): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const dd = String(d.getUTCDate()).padStart(2, "0");
+  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+  return `${dd}/${mm}/${d.getUTCFullYear()}`;
+}
+
+/** The CATEGORY · AUTHOR · DATE line. Shown once, at the top of the article. */
+function MetaLine({
+  category,
   author,
   plugSocket,
+  date,
 }: {
+  category?: string;
   author?: string;
   plugSocket?: string;
+  date?: string;
 }) {
-  if (!author) return null;
-  return plugSocket ? (
-    <p className="cursor-pointer text-xs text-black">
-      <Link href={plugSocket} target="_blank">
+  const formatted = formatDate(date);
+  const authorNode =
+    author && plugSocket ? (
+      <Link href={plugSocket} target="_blank" className="hover:opacity-100">
         {author}
       </Link>
+    ) : (
+      author
+    );
+
+  const parts: React.ReactNode[] = [];
+  if (category) parts.push(<span key="c">CATEGORY: {category}</span>);
+  if (author) parts.push(<span key="a">AUTHOR: {authorNode}</span>);
+  if (formatted) parts.push(<span key="d">{formatted}</span>);
+  if (!parts.length) return null;
+
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.15em] text-black/70">
+      {parts.map((part, i) => (
+        <span key={i} className="flex items-center gap-x-3">
+          {i > 0 && <span aria-hidden className="text-black/30">|</span>}
+          {part}
+        </span>
+      ))}
     </p>
-  ) : (
-    <p className="text-xs text-black">{author}</p>
   );
 }
 
-// The full article body — title, featured image, intro, the blogSections body
-// (text / image / quote blocks) and credits. Shared by Covers (article),
-// Features and Locked In, which all share the Article field shape.
-export default function ArticleContent({ article }: { article: Article }) {
+/** Caption shown under media, e.g. "SOURCE: GETTY IMAGES". */
+function Caption({ text }: { text?: string }) {
+  if (!text) return null;
+  return (
+    <figcaption className="mt-2 text-xs uppercase tracking-wide text-black/60">
+      {text}
+    </figcaption>
+  );
+}
+
+/**
+ * The visual part of a Media block (no caption): an embedded video URL, an
+ * uploaded video, or an image. Fills the width of its container.
+ */
+function MediaVisual({
+  media,
+  priority,
+}: {
+  media: MediaBlock["fields"];
+  priority?: boolean;
+}) {
+  const { asset, videoUrl, altText, caption } = media;
+
+  if (videoUrl) {
+    return <VideoEmbed url={videoUrl} title={caption || altText} />;
+  }
+
+  const url = assetUrl(asset);
+  if (!url) return null;
+
+  const type = asset?.fields.file.contentType;
+  if ((type || "").startsWith("video/")) {
+    return <Media src={url} type={type} className="w-full" />;
+  }
+
+  const dims = asset?.fields.file.details?.image;
+  return (
+    <Image
+      src={url}
+      alt={altText || ""}
+      width={dims?.width ?? 1200}
+      height={dims?.height ?? 800}
+      priority={priority}
+      className="h-auto w-full"
+    />
+  );
+}
+
+/** A standalone single media block — centred ("in the middle"), with caption. */
+function MediaFigure({ media }: { media: MediaBlock["fields"] }) {
+  return (
+    <figure className="mx-auto w-full max-w-[820px]">
+      <MediaVisual media={media} />
+      <Caption text={media.caption} />
+    </figure>
+  );
+}
+
+/**
+ * A content row — 2–3 items side by side, full width, stacking to one column
+ * on mobile. Items can be Media or Text.
+ */
+function ContentRowBlock({ row }: { row: ContentRow["fields"] }) {
+  const items = row.items ?? [];
+  if (!items.length) return null;
+  const cols = items.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2";
+
+  return (
+    <div className={`grid w-full grid-cols-1 gap-5 md:gap-6 ${cols}`}>
+      {items.map((item, i) => {
+        if (isMediaBlock(item)) {
+          return (
+            <figure key={i} className="w-full">
+              <MediaVisual media={item.fields} />
+              <Caption text={item.fields.caption} />
+            </figure>
+          );
+        }
+        if (isTextBlock(item)) {
+          return (
+            <div
+              key={i}
+              className="text-body whitespace-pre-wrap text-base leading-relaxed"
+            >
+              {item.fields.textBlockText}
+            </div>
+          );
+        }
+        return null;
+      })}
+    </div>
+  );
+}
+
+// The full article body — meta line, title, intro, featured image, the
+// blogSections body (text / heading / media / quote / content rows) and
+// credits. Shared by Covers (article), Features and Locked In, which all share
+// the Article field shape. `category` is the section name (Covers / Feature /
+// Locked In), shown in the top meta line.
+export default function ArticleContent({
+  article,
+  category,
+}: {
+  article: Article;
+  category?: string;
+}) {
   const {
     title,
-    readTime,
     author,
     plugSocket,
     featuredImage,
     featuredImageAltTag,
     credits,
     introductionText,
+    articlePublishedDate,
     blogSections,
   } = article.fields;
 
   return (
-    <div className="mx-auto my-10 px-5 md:max-w-[1200px] md:px-0">
-      <div className="grid-layout">
-        <h3 className="mb-4 text-left text-4xl font-bold uppercase md:mt-0 xl:hidden xl:text-6xl">
+    <>
+    <article className="mx-auto my-10 w-full max-w-[1400px] px-4 sm:px-6 lg:px-10">
+      {/* Masthead — centred, single column. Meta line appears only here. */}
+      <header className="mx-auto max-w-[1000px] text-center">
+        <MetaLine
+          category={category}
+          author={author}
+          plugSocket={plugSocket}
+          date={articlePublishedDate}
+        />
+        <h1 className="mt-6 text-4xl font-bold uppercase leading-[1.05] md:text-5xl xl:text-6xl">
           {title}
-        </h3>
-        <div className="flex justify-between align-bottom xl:hidden">
-          <AuthorTag author={author} plugSocket={plugSocket} />
-          {readTime != null && (
-            <p className="text-xs text-black">{readTime} mins</p>
-          )}
-        </div>
-        {featuredImage && (
+        </h1>
+        {introductionText && (
+          <div className="text-body mx-auto mt-6 max-w-[1000px] whitespace-pre-wrap text-base leading-relaxed xl:text-lg">
+            {introductionText}
+          </div>
+        )}
+      </header>
+
+      {/* Full-width rule separating the masthead from the body (as in the design). */}
+      <div className="-mx-4 mt-10 border-t border-black/15 sm:-mx-6 md:mt-14 lg:-mx-10" />
+
+      {featuredImage && (
+        <figure className="mx-auto mt-10 w-full max-w-[920px]">
           <Media
             src={`https:${featuredImage.fields.file.url}`}
             type={featuredImage.fields.file.contentType}
-            width={600}
-            height={600}
             alt={featuredImageAltTag ?? title}
+            className="h-auto w-full"
+            width={featuredImage.fields.file.details?.image?.width ?? 1200}
+            height={featuredImage.fields.file.details?.image?.height ?? 800}
           />
-        )}
-        <div>
-          <h3 className="mb-4 hidden text-center text-4xl font-bold uppercase md:mt-0 xl:block xl:text-6xl">
-            {title}
-          </h3>
-          <div className="text-body mt-10 whitespace-pre-wrap text-base leading-relaxed xl:text-xl">
-            {introductionText}
-          </div>
-          <div className="mt-10 hidden justify-between align-bottom xl:flex">
-            <AuthorTag author={author} plugSocket={plugSocket} />
-            {readTime != null && (
-              <p className="text-xs text-black">{readTime} mins</p>
-            )}
-          </div>
-        </div>
-      </div>
+        </figure>
+      )}
 
-      <div className="rich-text mt-10 grid grid-cols-1 overflow-x-hidden text-justify md:gap-5 md:px-6 lg:gap-10">
+      {/* Body: a readable centred column for text/heading/quote/single media;
+          content rows break out to full width. */}
+      <div className="rich-text mt-12 flex flex-col gap-10 overflow-x-hidden md:mt-16 md:gap-12">
         {blogSections?.map((section, index) => {
+          // Heading — the "PARAGRAPH TITLE"
+          if (isHeadingBlock(section)) {
+            return (
+              <h2
+                key={index}
+                className="mx-auto w-full max-w-[820px] text-xl font-bold uppercase leading-tight xl:text-2xl"
+              >
+                {section.fields.text}
+              </h2>
+            );
+          }
+
+          // Text — centred reading column
           if (isTextBlock(section)) {
             return (
               <div
                 key={index}
-                className="text-body mt-5 whitespace-pre-wrap text-base leading-relaxed xl:text-xl"
+                className="text-body mx-auto w-full max-w-[820px] whitespace-pre-wrap text-justify text-base leading-relaxed xl:text-xl"
               >
                 {section.fields.textBlockText}
               </div>
             );
           }
-          if (isImageBlock(section) && section.fields.image.fields.file) {
-            const dimensions = section.fields.image.fields.file.details?.image;
-            return (
-              <div key={index} className="py-5">
-                <Image
-                  src={`https:${section.fields.image.fields.file.url}`}
-                  alt={section.fields.altText || ""}
-                  width={dimensions?.width ?? 1000}
-                  height={dimensions?.height ?? 700}
-                  className="mx-auto"
-                />
-              </div>
-            );
+
+          // Media — single, centred ("in the middle")
+          if (isMediaBlock(section)) {
+            return <MediaFigure key={index} media={section.fields} />;
           }
+
+          // Content row — full width, stacks on mobile
+          if (isContentRow(section)) {
+            return <ContentRowBlock key={index} row={section.fields} />;
+          }
+
+          // Quote — large, centred
           if (isQuoteBlock(section)) {
             return (
-              <div
+              <blockquote
                 key={index}
-                className="my-5 px-3 py-5 text-center text-3xl font-bold md:py-5"
+                className="mx-auto w-full max-w-[900px] px-3 py-4 text-center text-3xl font-bold leading-tight md:text-4xl xl:text-5xl"
               >
                 {section.fields.quoteBlockText}
-              </div>
+              </blockquote>
             );
           }
+
+          /* ---- legacy blocks (un-migrated entries) ---- */
+
+          if (isImageBlock(section) && section.fields.image?.fields?.file) {
+            const dimensions = section.fields.image.fields.file.details?.image;
+            return (
+              <figure key={index} className="mx-auto w-full max-w-[820px]">
+                <Image
+                  src={`https:${section.fields.image.fields.file.url}`}
+                  alt={section.fields.imageAltText || ""}
+                  width={dimensions?.width ?? 1200}
+                  height={dimensions?.height ?? 800}
+                  className="h-auto w-full"
+                />
+              </figure>
+            );
+          }
+
           if (isVideoBlock(section)) {
             const { videoUrl, videoFile, caption } = section.fields;
             return (
-              <div key={index} className="py-5">
+              <figure key={index} className="mx-auto w-full max-w-[820px]">
                 {videoUrl ? (
                   <VideoEmbed url={videoUrl} title={caption} />
                 ) : videoFile ? (
@@ -132,12 +307,11 @@ export default function ArticleContent({ article }: { article: Article }) {
                     className="w-full"
                   />
                 ) : null}
-                {caption && (
-                  <p className="mt-2 text-center text-sm opacity-60">{caption}</p>
-                )}
-              </div>
+                <Caption text={caption} />
+              </figure>
             );
           }
+
           return null;
         })}
       </div>
@@ -147,6 +321,8 @@ export default function ArticleContent({ article }: { article: Article }) {
           {documentToReactComponents(credits)}
         </div>
       )}
-    </div>
+    </article>
+    <LatestSection currentId={article.sys.id} />
+    </>
   );
 }

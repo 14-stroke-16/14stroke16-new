@@ -39,18 +39,15 @@ export default async function LockedInPage({
   return (
     <div>
       {isEnabled && <PreviewBanner />}
-      <div className="mx-auto max-w-[1200px] px-5 pt-8 md:px-0">
+      <div className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-6 lg:px-10">
         <Link
           href="/"
           className="text-xs uppercase tracking-wide opacity-60 hover:opacity-100"
         >
           ← Home
         </Link>
-        <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] opacity-60">
-          Locked In
-        </p>
       </div>
-      <ArticleContent article={item} />
+      <ArticleContent article={item} category="Locked In" />
     </div>
   );
 }

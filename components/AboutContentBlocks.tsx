@@ -53,7 +53,7 @@ function MediaCell({
         <Media
           src={`https:${file.url}`}
           type={file.contentType}
-          alt={block.fields.altText || ""}
+          alt={block.fields.imageAltText || ""}
           fill
           sizes="(min-width: 768px) 50vw, 100vw"
         />
@@ -90,7 +90,7 @@ function MediaBand({ block }: { block: ImageBlock | VideoBlock }) {
     return (
       <Image
         src={`https:${file.url}`}
-        alt={block.fields.altText || ""}
+        alt={block.fields.imageAltText || ""}
         width={dim?.width ?? 1600}
         height={dim?.height ?? 1066}
         sizes="100vw"
