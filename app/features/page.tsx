@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getFeatures } from "@/lib/contentful/pillars";
-import ArticleCard from "@/components/cards/ArticleCard";
-import BackToHome from "@/components/BackToHome";
+import { toPillarListItems } from "@/lib/contentful/pillarList";
+import PillarIndex from "@/components/PillarIndex";
 
 export const revalidate = 10;
 
@@ -12,18 +12,7 @@ export const metadata: Metadata = {
 
 export default async function FeaturesPage() {
   const features = await getFeatures();
+  const items = toPillarListItems(features, "/features");
 
-  return (
-    <div className="container mx-auto mt-10 px-3">
-      <BackToHome />
-      <h1 className="py-6 text-2xl font-bold">FEATURES</h1>
-      <div className="columns-1 gap-4 md:columns-2 lg:columns-3">
-        {features.map((feature) => (
-          <div key={feature.sys.id} className="mb-4 break-inside-avoid">
-            <ArticleCard article={feature} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  return <PillarIndex allLabel="All Features" pillar="Feature" items={items} />;
 }
