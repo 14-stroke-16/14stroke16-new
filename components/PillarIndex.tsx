@@ -8,7 +8,7 @@ import type { PillarListItem } from "@/lib/contentful/pillarList";
 /**
  * A pillar index list page (Covers / Features / Locked In).
  *
- * Black filter bar — "ALL <PILLAR> →" (resets) on the left, year tabs on the
+ * Black filter bar — "ALL <PILLAR>" (resets) on the left, year tabs on the
  * right — over full-width editorial rows (text left, image right, stacking on
  * mobile). Year tabs show only years that have entries, within a rolling window
  * of the current year plus the four before it; clicking one filters client-side.
@@ -43,6 +43,16 @@ export default function PillarIndex({
 
   return (
     <section>
+      {/* Back to the homepage. */}
+      <div className="px-4 pt-6 sm:px-6 lg:px-10">
+        <Link
+          href="/"
+          className="inline-flex items-center pl-1 text-xs font-medium uppercase tracking-[0.15em] text-black/60 transition-colors hover:text-black"
+        >
+          Back home
+        </Link>
+      </div>
+
       {/* Filter bar */}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-black px-4 py-4 text-white sm:px-6 lg:px-10">
         <button
@@ -50,7 +60,7 @@ export default function PillarIndex({
           onClick={() => setYear(null)}
           className="text-lg font-bold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-70 sm:text-2xl"
         >
-          {allLabel} &rarr;
+          {allLabel}
         </button>
         {yearTabs.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-x-8">

@@ -67,7 +67,7 @@ function SquareTile({ tile }: { tile: LatestTile }) {
 }
 
 /**
- * The "14/16 LATEST" strip shown at the foot of every article-type page.
+ * The "The Latest" strip shown at the foot of every article-type page.
  * A tall "longest" tile alongside four square tiles. See getLatestTiles for
  * how each slot is chosen. `currentId` is the entry being read, so it is
  * never linked back to itself.
@@ -88,7 +88,7 @@ export default async function LatestSection({
         href="/articles"
         className="mb-6 inline-flex items-center gap-2.5 bg-black px-5 py-2.5 text-base font-bold uppercase tracking-wide text-ivoryWhite transition-opacity hover:opacity-80 md:text-lg"
       >
-        14/16 Latest <span aria-hidden>→</span>
+        The Latest
       </Link>
 
       {/* Three equal columns: the tall tile in column 1 (both rows), the four

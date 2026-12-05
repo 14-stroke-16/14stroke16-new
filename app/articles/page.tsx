@@ -14,5 +14,5 @@ export default async function ArticlesPage() {
   const articles = await getArticles();
   const items = toPillarListItems(articles, "/articles");
 
-  return <PillarIndex allLabel="All Articles" pillar="Covers" items={items} />;
+  return <PillarIndex allLabel="All Covers" pillar="Covers" items={items} />;
 }

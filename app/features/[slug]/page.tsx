@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { draftMode } from "next/headers";
-import Link from "next/link";
 import { getFeatureBySlug, getFeatureSlugs } from "@/lib/contentful/pillars";
 import ArticleContent from "@/components/ArticleContent";
 import PreviewBanner from "@/components/PreviewBanner";
@@ -39,14 +38,6 @@ export default async function FeaturePage({
   return (
     <div>
       {isEnabled && <PreviewBanner />}
-      <div className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-6 lg:px-10">
-        <Link
-          href="/"
-          className="text-xs uppercase tracking-wide opacity-60 hover:opacity-100"
-        >
-          ← Home
-        </Link>
-      </div>
       <ArticleContent article={item} category="Feature" />
     </div>
   );

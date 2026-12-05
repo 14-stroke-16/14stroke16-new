@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import {
   isTextBlock,
@@ -31,6 +32,13 @@ function formatDate(iso?: string): string | null {
   const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
   return `${dd}/${mm}/${d.getUTCFullYear()}`;
 }
+
+/** Maps a category label to its pillar listing page, for the "back" link. */
+const PILLAR_BACK: Record<string, { href: string; label: string }> = {
+  Covers: { href: "/articles", label: "Covers" },
+  Feature: { href: "/features", label: "Features" },
+  "Locked In": { href: "/locked-in", label: "Locked In" },
+};
 
 /** Caption shown under media, e.g. "SOURCE: GETTY IMAGES". */
 function Caption({ text }: { text?: string }) {
@@ -179,6 +187,16 @@ export default function ArticleContent({
   return (
     <>
     <article className="mx-auto my-10 w-full max-w-[1400px] px-4 sm:px-6 lg:px-10">
+      {/* Back to the pillar listing this entry belongs to. */}
+      {category && PILLAR_BACK[category] && (
+        <Link
+          href={PILLAR_BACK[category].href}
+          className="mb-8 inline-flex items-center text-xs font-medium uppercase tracking-[0.15em] text-black/60 transition-colors hover:text-black"
+        >
+          Back to {PILLAR_BACK[category].label}
+        </Link>
+      )}
+
       {/* Masthead — centred, single column. Meta line appears only here. */}
       <header className="mx-auto max-w-[1000px] text-center">
         <ArticleMeta
