@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import {
   isTextBlock,
@@ -17,6 +16,7 @@ import {
 import Media from "@/components/Media";
 import VideoEmbed from "@/components/VideoEmbed";
 import LatestSection from "@/components/LatestSection";
+import ArticleMeta from "@/components/ArticleMeta";
 
 /** Absolute URL for a Contentful asset, or null. */
 const assetUrl = (a?: ContentfulAsset) =>
@@ -30,46 +30,6 @@ function formatDate(iso?: string): string | null {
   const dd = String(d.getUTCDate()).padStart(2, "0");
   const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
   return `${dd}/${mm}/${d.getUTCFullYear()}`;
-}
-
-/** The CATEGORY · AUTHOR · DATE line. Shown once, at the top of the article. */
-function MetaLine({
-  category,
-  author,
-  plugSocket,
-  date,
-}: {
-  category?: string;
-  author?: string;
-  plugSocket?: string;
-  date?: string;
-}) {
-  const formatted = formatDate(date);
-  const authorNode =
-    author && plugSocket ? (
-      <Link href={plugSocket} target="_blank" className="hover:opacity-100">
-        {author}
-      </Link>
-    ) : (
-      author
-    );
-
-  const parts: React.ReactNode[] = [];
-  if (category) parts.push(<span key="c">CATEGORY: {category}</span>);
-  if (author) parts.push(<span key="a">AUTHOR: {authorNode}</span>);
-  if (formatted) parts.push(<span key="d">{formatted}</span>);
-  if (!parts.length) return null;
-
-  return (
-    <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.15em] text-black/70">
-      {parts.map((part, i) => (
-        <span key={i} className="flex items-center gap-x-3">
-          {i > 0 && <span aria-hidden className="text-black/30">|</span>}
-          {part}
-        </span>
-      ))}
-    </p>
-  );
 }
 
 /** Caption shown under media, e.g. "SOURCE: GETTY IMAGES". */
@@ -89,9 +49,12 @@ function Caption({ text }: { text?: string }) {
 function MediaVisual({
   media,
   priority,
+  fill,
 }: {
   media: MediaBlock["fields"];
   priority?: boolean;
+  /** Fill the parent box and crop to it (object-cover) for uniform-height rows. */
+  fill?: boolean;
 }) {
   const { asset, videoUrl, altText, caption } = media;
 
@@ -104,7 +67,26 @@ function MediaVisual({
 
   const type = asset?.fields.file.contentType;
   if ((type || "").startsWith("video/")) {
-    return <Media src={url} type={type} className="w-full" />;
+    return (
+      <Media
+        src={url}
+        type={type}
+        className={fill ? "h-full w-full object-cover" : "w-full"}
+      />
+    );
+  }
+
+  if (fill) {
+    return (
+      <Image
+        src={url}
+        alt={altText || ""}
+        fill
+        priority={priority}
+        sizes="(min-width: 768px) 33vw, 100vw"
+        className="object-cover"
+      />
+    );
   }
 
   const dims = asset?.fields.file.details?.image;
@@ -145,7 +127,11 @@ function ContentRowBlock({ row }: { row: ContentRow["fields"] }) {
         if (isMediaBlock(item)) {
           return (
             <figure key={i} className="w-full">
-              <MediaVisual media={item.fields} />
+              {/* Fixed 2:3 box + object-cover so mixed-size uploads line up
+                  at a uniform height instead of 2-tall-1-short. */}
+              <div className="relative aspect-[2/3] w-full overflow-hidden bg-black/5">
+                <MediaVisual media={item.fields} fill />
+              </div>
               <Caption text={item.fields.caption} />
             </figure>
           );
@@ -195,17 +181,17 @@ export default function ArticleContent({
     <article className="mx-auto my-10 w-full max-w-[1400px] px-4 sm:px-6 lg:px-10">
       {/* Masthead — centred, single column. Meta line appears only here. */}
       <header className="mx-auto max-w-[1000px] text-center">
-        <MetaLine
+        <ArticleMeta
           category={category}
           author={author}
           plugSocket={plugSocket}
-          date={articlePublishedDate}
+          date={formatDate(articlePublishedDate)}
         />
         <h1 className="mt-6 text-4xl font-bold uppercase leading-[1.05] md:text-5xl xl:text-6xl">
           {title}
         </h1>
         {introductionText && (
-          <div className="text-body mx-auto mt-6 max-w-[1000px] whitespace-pre-wrap text-base leading-relaxed xl:text-lg">
+          <div className="text-body mx-auto mt-6 max-w-[1000px] whitespace-pre-wrap text-justify text-base leading-relaxed md:text-center xl:text-lg">
             {introductionText}
           </div>
         )}
@@ -317,7 +303,7 @@ export default function ArticleContent({
       </div>
 
       {credits && (
-        <div className="mt-10 pt-5 text-center text-sm text-gray-300">
+        <div className="mt-10 pt-5 text-center text-sm text-gray-300 [&_a]:underline [&_a]:underline-offset-2">
           {documentToReactComponents(credits)}
         </div>
       )}
