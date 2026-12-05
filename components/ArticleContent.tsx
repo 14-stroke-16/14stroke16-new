@@ -191,7 +191,7 @@ export default function ArticleContent({
           {title}
         </h1>
         {introductionText && (
-          <div className="text-body mx-auto mt-6 max-w-[1000px] whitespace-pre-wrap text-justify text-base leading-relaxed md:text-center xl:text-lg">
+          <div className="text-body mx-auto mt-6 max-w-[1000px] whitespace-pre-wrap text-justify text-base leading-relaxed xl:text-lg">
             {introductionText}
           </div>
         )}
