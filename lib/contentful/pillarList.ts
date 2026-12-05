@@ -1,4 +1,4 @@
-import type { Article } from "./types";
+import type { Article, FitPic } from "./types";
 
 /** A single row in a pillar index (Covers / Features / Locked In) list page. */
 export interface PillarListItem {
@@ -63,4 +63,35 @@ export function toPillarListItems(
           : null,
       };
     });
+}
+
+/**
+ * Map Fit Pic entries to pillar list rows, newest first. Fit Pics have their
+ * own shape (image + excerpt, no publish date) and, for now, no detail pages —
+ * so rows carry no year (the year-tab filter stays hidden) and an empty href
+ * (PillarIndex renders them as non-clickable).
+ */
+export function toFitPicListItems(items: FitPic[]): PillarListItem[] {
+  return items.map((p) => {
+    const f = p.fields;
+    const file = f.image?.fields?.file;
+    const dims = file?.details?.image;
+    return {
+      id: p.sys.id,
+      title: f.title,
+      talentName: f.talentName ?? "",
+      dateLabel: "",
+      year: null,
+      excerpt: f.excerpt ?? "",
+      href: "",
+      image: file
+        ? {
+            url: `https:${file.url}`,
+            alt: f.imageAltTag ?? f.title,
+            width: dims?.width ?? 800,
+            height: dims?.height ?? 1000,
+          }
+        : null,
+    };
+  });
 }

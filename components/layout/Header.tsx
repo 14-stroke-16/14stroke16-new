@@ -8,12 +8,13 @@ import type { SiteChrome } from "@/lib/contentful/types";
 
 // Nav + colours come from the Site Chrome entry in Contentful. They apply on
 // the homepage always, and site-wide when its Scope is "Whole site"; otherwise
-// these hardcoded defaults are used. Magazine → /articles (the Covers listing);
-// Home → /; Print/Cart are "#" placeholders; About → /about. The Cart button is
-// a fixed element (ecommerce), not a CMS link.
+// these hardcoded defaults are used. Magazine → /magazine (the pillar index that
+// houses Covers / Features / Locked In / Fit Pic); Home → /; Print/Cart are "#"
+// placeholders; About → /about. The Cart button is a fixed element (ecommerce),
+// not a CMS link.
 const DEFAULT_NAV = [
   { href: "/", label: "Home" },
-  { href: "/articles", label: "Magazine" },
+  { href: "/magazine", label: "Magazine" },
   { href: "/about", label: "About" },
   { href: "#", label: "Print" },
 ];

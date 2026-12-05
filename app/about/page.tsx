@@ -107,30 +107,43 @@ export default async function AboutPage() {
 
   return (
     <main className="bg-ivoryWhite text-black">
-      {/* Intro: eyebrow, oversized headline, lead paragraphs + hero photo */}
-      <section className="grid border-b border-black/80 lg:grid-cols-2 lg:items-stretch">
-        <div className={`flex flex-col justify-start ${textPad}`}>
-          {f.eyebrow && (
-            <p className="mb-6 text-xs font-medium uppercase tracking-[0.15em] text-black/70 md:text-sm">
-              {f.eyebrow}
-            </p>
+      {/* Intro: eyebrow, oversized headline, lead paragraphs + hero photo. The
+          headline column is given extra width (and less padding) so the oversized
+          type fits in fewer lines — letting the whole paragraph sit above the
+          fold on landing even at narrow desktop widths. */}
+      <section className="grid border-b border-black lg:grid-cols-[1.45fr_1fr] lg:items-stretch">
+        <div className="flex flex-col px-6 md:px-12 lg:px-14">
+          {/* Hero fills the first screen, so only the headline shows on landing;
+              the intro paragraphs sit below the fold. */}
+          <div className="flex min-h-[calc(100svh-3rem)] flex-col justify-center py-12">
+            {f.eyebrow && (
+              <p className="mb-6 text-xs font-medium uppercase tracking-[0.15em] text-black/70 md:text-sm">
+                {f.eyebrow}
+              </p>
+            )}
+            {f.headline && (
+              <h1 className="text-[clamp(2.5rem,min(5.2vw,8vh),4.75rem)] font-bold uppercase leading-[0.98] tracking-tight">
+                {f.headline}
+              </h1>
+            )}
+          </div>
+          {f.introText && (
+            <div className="pb-14 md:pb-20">
+              <Body text={f.introText} />
+            </div>
           )}
-          {f.headline && (
-            <h1 className="mb-8 text-[2rem] font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl xl:text-6xl">
-              {f.headline}
-            </h1>
-          )}
-          <Body text={f.introText} />
         </div>
         <PhotoColumn image={heroImage} />
       </section>
 
       {/* Beyond the pages */}
-      <section className="grid border-b border-black/80 lg:grid-cols-2 lg:items-stretch">
-        <div className={`flex flex-col justify-start ${textPad}`}>
+      <section className="grid border-b border-black lg:grid-cols-2 lg:items-stretch">
+        <div className={`flex flex-col justify-center ${textPad}`}>
           {f.beyondLabel && (
             <div className="mb-8">
-              <SectionLabel invert>{f.beyondLabel} →</SectionLabel>
+              <SectionLabel invert className="text-center">
+                {f.beyondLabel}
+              </SectionLabel>
             </div>
           )}
           <Body text={f.beyondText} />
@@ -147,7 +160,9 @@ export default async function AboutPage() {
         >
           {f.goingLabel && (
             <div className="mb-8">
-              <SectionLabel invert>{f.goingLabel} →</SectionLabel>
+              <SectionLabel invert className="text-center">
+                {f.goingLabel}
+              </SectionLabel>
             </div>
           )}
           <Body text={f.goingText} />

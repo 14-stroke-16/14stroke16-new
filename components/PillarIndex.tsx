@@ -85,6 +85,18 @@ export default function PillarIndex({
       <div>
         {shown.map((item) => {
           const meta = [item.talentName, pillar, item.dateLabel].filter(Boolean);
+          // Some pillars (e.g. Fit Pic) have no detail pages yet, so their rows
+          // carry an empty href and render as plain, non-clickable tiles.
+          const linked = Boolean(item.href);
+          const image = item.image && (
+            <Image
+              src={item.image.url}
+              alt={item.image.alt}
+              fill
+              sizes="(min-width: 768px) 42vw, 100vw"
+              className="object-cover object-[50%_20%]"
+            />
+          );
           return (
             <article
               key={item.id}
@@ -108,11 +120,17 @@ export default function PillarIndex({
                     ))}
                   </p>
 
-                  <Link href={item.href} className="group mt-6 block">
-                    <h2 className="text-2xl font-bold uppercase leading-[1.1] transition-opacity group-hover:opacity-70 md:text-3xl xl:text-4xl">
+                  {linked ? (
+                    <Link href={item.href} className="group mt-6 block">
+                      <h2 className="text-2xl font-bold uppercase leading-[1.1] transition-opacity group-hover:opacity-70 md:text-3xl xl:text-4xl">
+                        {item.title}
+                      </h2>
+                    </Link>
+                  ) : (
+                    <h2 className="mt-6 text-2xl font-bold uppercase leading-[1.1] md:text-3xl xl:text-4xl">
                       {item.title}
                     </h2>
-                  </Link>
+                  )}
 
                   {item.excerpt && (
                     <p className="text-body mt-6 text-sm leading-relaxed text-black/80 md:text-base">
@@ -121,12 +139,14 @@ export default function PillarIndex({
                   )}
                 </div>
 
-                <Link
-                  href={item.href}
-                  className="inline-flex w-fit items-center rounded-md border border-black px-6 py-2.5 text-xs font-bold uppercase tracking-[0.15em] transition-colors hover:bg-black hover:text-white"
-                >
-                  Read more
-                </Link>
+                {linked && (
+                  <Link
+                    href={item.href}
+                    className="inline-flex w-fit items-center rounded-md border border-black px-6 py-2.5 text-xs font-bold uppercase tracking-[0.15em] transition-colors hover:bg-black hover:text-white"
+                  >
+                    Read more
+                  </Link>
+                )}
               </div>
 
               {/* Image: spans the tile top-to-bottom, as in the design. On
@@ -135,28 +155,26 @@ export default function PillarIndex({
                   a thin, over-zoomed slice); on mobile it sits above the text at
                   a landscape ratio. object-position is biased above centre so the
                   subject's head/face is kept rather than cropped off the top. */}
-              <Link
-                href={item.href}
-                aria-label={item.title}
-                className="relative order-first aspect-[5/4] w-full overflow-hidden md:order-none md:aspect-auto"
-              >
-                {item.image && (
-                  <Image
-                    src={item.image.url}
-                    alt={item.image.alt}
-                    fill
-                    sizes="(min-width: 768px) 42vw, 100vw"
-                    className="object-cover object-[50%_20%]"
-                  />
-                )}
-              </Link>
+              {linked ? (
+                <Link
+                  href={item.href}
+                  aria-label={item.title}
+                  className="relative order-first aspect-[5/4] w-full overflow-hidden md:order-none md:aspect-auto"
+                >
+                  {image}
+                </Link>
+              ) : (
+                <div className="relative order-first aspect-[5/4] w-full overflow-hidden md:order-none md:aspect-auto">
+                  {image}
+                </div>
+              )}
             </article>
           );
         })}
 
         {shown.length === 0 && (
           <p className="px-4 py-20 text-center text-sm uppercase tracking-[0.15em] text-black/50 sm:px-6 lg:px-10">
-            Nothing published in {year}.
+            {year == null ? "Nothing here yet." : `Nothing published in ${year}.`}
           </p>
         )}
       </div>
