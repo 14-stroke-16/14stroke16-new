@@ -78,38 +78,42 @@ export default function PillarIndex({
           return (
             <article
               key={item.id}
-              className="grid grid-cols-1 border-b border-black md:min-h-[460px] md:grid-cols-[1.3fr_1fr]"
+              className="grid grid-cols-1 border-b border-black md:min-h-[510px] md:grid-cols-[1.3fr_1fr]"
             >
-              {/* Text */}
-              <div className="flex flex-col justify-center px-4 py-8 sm:px-6 md:py-12 lg:px-10">
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium uppercase tracking-[0.15em] text-black/60">
-                  {meta.map((part, i) => (
-                    <span key={i} className="flex items-center gap-x-2">
-                      {i > 0 && (
-                        <span aria-hidden className="text-black/30">
-                          |
-                        </span>
-                      )}
-                      {part}
-                    </span>
-                  ))}
-                </p>
-
-                <Link href={item.href} className="group mt-4">
-                  <h2 className="text-2xl font-bold uppercase leading-[1.05] transition-opacity group-hover:opacity-70 md:text-3xl xl:text-4xl">
-                    {item.title}
-                  </h2>
-                </Link>
-
-                {item.excerpt && (
-                  <p className="text-body mt-5 max-w-[48ch] text-sm leading-relaxed text-black/80 md:text-base">
-                    {item.excerpt}
+              {/* Text — spread top-to-bottom (meta/title/excerpt at the top,
+                  Read more at the bottom) so the column breathes and fills the
+                  tile height, as in the design, rather than bunching up. */}
+              <div className="flex flex-col justify-center gap-y-8 px-4 py-8 sm:px-6 md:py-10 lg:px-10">
+                <div>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium uppercase tracking-[0.15em] text-black/60">
+                    {meta.map((part, i) => (
+                      <span key={i} className="flex items-center gap-x-2">
+                        {i > 0 && (
+                          <span aria-hidden className="text-black/30">
+                            |
+                          </span>
+                        )}
+                        {part}
+                      </span>
+                    ))}
                   </p>
-                )}
+
+                  <Link href={item.href} className="group mt-6 block">
+                    <h2 className="text-2xl font-bold uppercase leading-[1.1] transition-opacity group-hover:opacity-70 md:text-3xl xl:text-4xl">
+                      {item.title}
+                    </h2>
+                  </Link>
+
+                  {item.excerpt && (
+                    <p className="text-body mt-6 text-sm leading-relaxed text-black/80 md:text-base">
+                      {item.excerpt}
+                    </p>
+                  )}
+                </div>
 
                 <Link
                   href={item.href}
-                  className="mt-10 inline-flex w-fit items-center rounded-md border border-black px-6 py-2 text-xs font-bold uppercase tracking-[0.15em] transition-colors hover:bg-black hover:text-white md:mt-12"
+                  className="inline-flex w-fit items-center rounded-md border border-black px-6 py-2.5 text-xs font-bold uppercase tracking-[0.15em] transition-colors hover:bg-black hover:text-white"
                 >
                   Read more
                 </Link>
