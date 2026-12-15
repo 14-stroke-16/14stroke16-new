@@ -37,6 +37,9 @@ yarn-error.log*
 # Claude Code MCP config (holds the Metabase API key)
 .mcp.json
 
+# Contentful CLI / app-scripts token (repo-local, for 14stroke16 app deploys)
+.contentfulrc.json
+
 # vercel
 .vercel
 

@@ -14,14 +14,22 @@ export const getFeatures = (preview = false) =>
 export const getFeatureSlugs = () => fetchSlugs("feature");
 export const getFeatureBySlug = (slug: string, preview = false) =>
   fetchEntry<Article>(
-    { content_type: "feature", "fields.slug": slug },
+    // include: 4 resolves nested refs — blogSections → contentRow → media → asset.
+    { content_type: "feature", "fields.slug": slug, include: 4 },
+    preview,
+  );
+
+/** All Locked In entries, newest first. */
+export const getLockedIns = (preview = false) =>
+  fetchEntries<Article>(
+    { content_type: "lockedIn", order: ["-sys.createdAt"] },
     preview,
   );
 
 export const getLockedInSlugs = () => fetchSlugs("lockedIn");
 export const getLockedInBySlug = (slug: string, preview = false) =>
   fetchEntry<Article>(
-    { content_type: "lockedIn", "fields.slug": slug },
+    { content_type: "lockedIn", "fields.slug": slug, include: 4 },
     preview,
   );
 

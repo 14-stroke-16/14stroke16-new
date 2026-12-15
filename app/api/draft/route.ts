@@ -10,10 +10,14 @@ const CONTENT_TYPE_ROUTES: Record<string, string> = {
   article: "articles",
   feature: "features",
   lockedIn: "locked-in",
-  community: "community",
   events: "events",
-  galleryImage: "gallery",
   fitPic: "fitpics",
+};
+
+// Singletons have no slug and preview at a fixed path.
+const SINGLETON_ROUTES: Record<string, string> = {
+  homepage: "/",
+  aboutPage: "/about",
 };
 
 // Enables Next.js draft mode and redirects to the entry's page so editors can
@@ -26,8 +30,8 @@ export async function GET(request: NextRequest) {
   const entryId = searchParams.get("entryId");
   const slug = searchParams.get("slug");
 
-  // slug is required for every content type EXCEPT the homepage singleton,
-  // which has no slug and previews at the site root.
+  // slug is required for every content type EXCEPT the singletons
+  // (homepage, aboutPage), which have no slug and preview at a fixed path.
   if (secret !== process.env.CONTENTFUL_PREVIEW_SECRET || !entryId) {
     return new Response("Invalid token or missing parameters", { status: 401 });
   }
@@ -40,10 +44,13 @@ export async function GET(request: NextRequest) {
     return new Response("Error fetching entry", { status: 400 });
   }
 
-  // Homepage singleton → preview at "/".
-  if (contentTypeId === "homepage") {
+  // Singletons (homepage → "/", aboutPage → "/about") have no slug.
+  const singletonPath = contentTypeId
+    ? SINGLETON_ROUTES[contentTypeId]
+    : undefined;
+  if (singletonPath) {
     (await draftMode()).enable();
-    redirect("/");
+    redirect(singletonPath);
   }
 
   const segment = contentTypeId

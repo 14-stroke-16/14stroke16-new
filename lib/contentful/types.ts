@@ -25,16 +25,56 @@ export interface ContentfulAsset {
   };
 }
 
-/* ---- polymorphic content sections (article.blogSections, community.communitySection, gallery.galleryImages) ---- */
+/* ---- polymorphic content sections (article.blogSections, contentRow.items, aboutPage.additionalContent) ---- */
 
 export interface TextBlock {
   sys: { contentType: { sys: { id: "textBlock" } } };
   fields: { textBlockText: string };
 }
 
+/** A bold section heading in the body — the "PARAGRAPH TITLE" in the design. */
+export interface HeadingBlock {
+  sys: { contentType: { sys: { id: "headingBlock" } } };
+  fields: { text: string };
+}
+
+/**
+ * Media — a single image OR video. The current block: an uploaded asset
+ * (image or video) and/or a YouTube/Vimeo URL, with optional alt text and a
+ * visible caption. Replaces the separate `image` and `videoBlock` types below,
+ * which are kept only so existing (un-migrated) entries still render.
+ */
+export interface MediaBlock {
+  sys: { contentType: { sys: { id: "media" } } };
+  fields: {
+    /** Uploaded image or video asset. */
+    asset?: ContentfulAsset;
+    /** Or a YouTube/Vimeo URL for an embedded video. */
+    videoUrl?: string;
+    altText?: string;
+    /** Shown under the media, e.g. "SOURCE: GETTY IMAGES". */
+    caption?: string;
+  };
+}
+
+/**
+ * Content Row — 2–3 items (Media and/or Text) laid out side by side, full
+ * width, stacking to a single column on mobile.
+ */
+export interface ContentRow {
+  sys: { contentType: { sys: { id: "contentRow" } } };
+  fields: {
+    /** Optional internal label; never rendered. */
+    label?: string;
+    items?: Array<MediaBlock | TextBlock>;
+  };
+}
+
+/* ---- legacy block types (pre-`media`) — kept for un-migrated entries ---- */
+
 export interface ImageBlock {
   sys: { contentType: { sys: { id: "image" } } };
-  fields: { image: ContentfulAsset; altText: string };
+  fields: { image: ContentfulAsset; imageAltText?: string };
 }
 
 export interface QuoteBlock {
@@ -53,14 +93,28 @@ export interface VideoBlock {
   };
 }
 
-export type ContentSection = TextBlock | ImageBlock | QuoteBlock | VideoBlock;
+export type ContentSection =
+  | TextBlock
+  | HeadingBlock
+  | MediaBlock
+  | ContentRow
+  | QuoteBlock
+  // legacy
+  | ImageBlock
+  | VideoBlock;
 
 export const isTextBlock = (s: ContentSection): s is TextBlock =>
   s.sys.contentType.sys.id === "textBlock";
-export const isImageBlock = (s: ContentSection): s is ImageBlock =>
-  s.sys.contentType.sys.id === "image";
+export const isHeadingBlock = (s: ContentSection): s is HeadingBlock =>
+  s.sys.contentType.sys.id === "headingBlock";
+export const isMediaBlock = (s: ContentSection): s is MediaBlock =>
+  s.sys.contentType.sys.id === "media";
+export const isContentRow = (s: ContentSection): s is ContentRow =>
+  s.sys.contentType.sys.id === "contentRow";
 export const isQuoteBlock = (s: ContentSection): s is QuoteBlock =>
   s.sys.contentType.sys.id === "quoteBlock";
+export const isImageBlock = (s: ContentSection): s is ImageBlock =>
+  s.sys.contentType.sys.id === "image";
 export const isVideoBlock = (s: ContentSection): s is VideoBlock =>
   s.sys.contentType.sys.id === "videoBlock";
 
@@ -99,35 +153,6 @@ export interface EventFields {
   eventDescription?: string;
 }
 export type EventItem = Entry<EventFields>;
-
-/* ---- community (content type: "community") ---- */
-
-export interface CommunityFields {
-  communityTitle: string;
-  slug: string;
-  communityThumbnail?: ContentfulAsset;
-  CommunityThumbnailAltTag?: string;
-  communitySection?: ContentSection[];
-  communityArticlePublishedDate?: string;
-  communityReadTime?: number;
-  communityAuthor?: string;
-  communityPlugSocket?: string;
-  communityIntroductionText?: string;
-}
-export type CommunityItem = Entry<CommunityFields>;
-
-/* ---- gallery (content type: "galleryImage") ---- */
-
-export interface GalleryFields {
-  galleryImageTitle: string;
-  slug: string;
-  galleryThumbnail?: ContentfulAsset;
-  galleryThumbnailAltTag?: string;
-  galleryImages?: ContentSection[];
-  galleryCredits?: string;
-  googleDriveLink?: string;
-}
-export type GalleryItem = Entry<GalleryFields>;
 
 /* ---- homepage (singleton, content type: "homepage") ---- */
 

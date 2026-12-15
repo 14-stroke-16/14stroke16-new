@@ -49,7 +49,7 @@ export default async function ArticlePage({
         articlePublishedDate={articlePublishedDate}
         readTime={readTime}
       />
-      <ArticleContent article={article} />
+      <ArticleContent article={article} category="Covers" />
     </div>
   );
 }

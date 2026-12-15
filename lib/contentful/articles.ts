@@ -22,7 +22,8 @@ export function getArticleBySlug(
   preview = false,
 ): Promise<Article | null> {
   return fetchEntry<Article>(
-    { content_type: CONTENT_TYPE, "fields.slug": slug },
+    // include: 4 resolves nested refs — blogSections → contentRow → media → asset.
+    { content_type: CONTENT_TYPE, "fields.slug": slug, include: 4 },
     preview,
   );
 }
