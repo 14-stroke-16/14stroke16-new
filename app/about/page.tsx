@@ -107,12 +107,12 @@ export default async function AboutPage() {
 
   return (
     <main className="bg-ivoryWhite text-black">
-      {/* Intro: eyebrow, oversized headline, lead paragraphs + hero photo. The
-          headline column is given extra width (and less padding) so the oversized
-          type fits in fewer lines — letting the whole paragraph sit above the
-          fold on landing even at narrow desktop widths. */}
-      <section className="grid border-b border-black lg:grid-cols-[1.45fr_1fr] lg:items-stretch">
-        <div className="flex flex-col px-6 md:px-12 lg:px-14">
+      {/* Intro: eyebrow, oversized headline, lead paragraphs + hero photo. Uses
+          the same 50/50 split as the sections below so every photo's inner edge
+          lines up down the page; the headline is vertically centred in the hero
+          and wraps as needed. */}
+      <section className="grid border-b border-black lg:grid-cols-2 lg:items-stretch">
+        <div className="flex flex-col px-6 md:px-12 lg:px-16">
           {/* Hero fills the first screen, so only the headline shows on landing;
               the intro paragraphs sit below the fold. */}
           <div className="flex min-h-[calc(100svh-3rem)] flex-col justify-center py-12">
